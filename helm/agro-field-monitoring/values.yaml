@@ -1,0 +1,40 @@
+replicaCount: 1
+
+image:
+  repository: xusniya/agro-field-monitoring
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  hosts:
+    - host: agro.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: "*"
+
+secrets:
+  DJANGO_SECRET_KEY: "change-me-in-argocd-or-values"
+  POSTGRES_DB: "agrodb"
+  POSTGRES_USER: "agro"
+  POSTGRES_PASSWORD: "agro"
+
+# postgres dependency values (bitnami/postgresql)
+postgresql:
+  auth:
+    username: agro
+    password: agro
+    database: agrodb
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agro.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "agro.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "agro.fullname" . }}
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: {{ include "agro.fullname" . }}-config
+            - secretRef:
+                name: {{ include "agro.fullname" . }}-secret
+          command: ["sh","-c"]
+          args:
+            - |
+              python manage.py migrate &&
+              python manage.py runserver 0.0.0.0:8000
